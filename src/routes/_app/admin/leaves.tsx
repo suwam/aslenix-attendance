@@ -208,6 +208,24 @@ function LeavesPage() {
     load();
   };
 
+  const undoApproval = async (leave: any) => {
+    if (!user?.id) return;
+    if (!window.confirm("Undo this leave approval? The request will return to pending and its leave balance will be restored.")) {
+      return;
+    }
+
+    setBusy(leave.id);
+    const { error } = await supabase.rpc("undo_leave_approval", {
+      p_leave_id: leave.id,
+      p_actor_id: user.id,
+    });
+    setBusy(null);
+
+    if (error) return toast.error(error.message);
+    toast.success("Leave approval undone. The request is pending again.");
+    load();
+  };
+
   const handleResolveConflict = async (action: string) => {
     if (!conflictLeave) return;
     if (!resolutionReason.trim()) {
@@ -562,18 +580,31 @@ function LeavesPage() {
                       <div className="mb-3 flex items-center justify-between">
                         <div className="text-sm font-semibold text-foreground">Review summary</div>
                         {r.status === "approved" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-8 rounded-lg text-xs"
-                            onClick={() => {
-                              setEditingLeave(r);
-                              setEditForm({ start_date: "", end_date: "" });
-                            }}
-                          >
-                            <Edit3 size={13} className="mr-1.5" />
-                            Edit Dates
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={busy === r.id}
+                              className="h-8 rounded-lg text-xs border-destructive/20 text-destructive hover:border-destructive/40 hover:bg-destructive/10"
+                              onClick={() => undoApproval(r)}
+                            >
+                              {busy === r.id ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <RotateCcw size={13} className="mr-1.5" />}
+                              Undo Approval
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={busy === r.id}
+                              className="h-8 rounded-lg text-xs"
+                              onClick={() => {
+                                setEditingLeave(r);
+                                setEditForm({ start_date: "", end_date: "" });
+                              }}
+                            >
+                              <Edit3 size={13} className="mr-1.5" />
+                              Edit Dates
+                            </Button>
+                          </div>
                         )}
                       </div>
                       <div className="space-y-3 text-sm text-muted-foreground">
