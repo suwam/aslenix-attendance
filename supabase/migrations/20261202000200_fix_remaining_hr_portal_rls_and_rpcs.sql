@@ -240,43 +240,8 @@ $$;
 GRANT EXECUTE ON FUNCTION public.resolve_leave_attendance_conflict(UUID, UUID, TEXT, TEXT, TEXT) TO authenticated;
 
 -- 2. Additional HR Hub / Dashboard supporting tables
-DROP POLICY IF EXISTS "admins view all standups" ON public.standups;
-CREATE POLICY "admins view all standups" ON public.standups
-  FOR SELECT TO authenticated
-  USING (public.is_admin_or_hr(auth.uid()));
-
-DROP POLICY IF EXISTS "admins manage standups" ON public.standups;
-CREATE POLICY "admins manage standups" ON public.standups
-  FOR ALL TO authenticated
-  USING (public.is_admin_or_hr(auth.uid()))
-  WITH CHECK (public.is_admin_or_hr(auth.uid()));
-
-DROP POLICY IF EXISTS "Admins have full access to daily_standup_reports" ON public.daily_standup_reports;
-CREATE POLICY "Admins have full access to daily_standup_reports" ON public.daily_standup_reports
-  FOR ALL TO authenticated
-  USING (public.is_admin_or_hr(auth.uid()))
-  WITH CHECK (public.is_admin_or_hr(auth.uid()));
-
-DROP POLICY IF EXISTS "Admins have full access to monthly_standup_reports" ON public.monthly_standup_reports;
-CREATE POLICY "Admins have full access to monthly_standup_reports" ON public.monthly_standup_reports
-  FOR ALL TO authenticated
-  USING (public.is_admin_or_hr(auth.uid()))
-  WITH CHECK (public.is_admin_or_hr(auth.uid()));
-
-DROP POLICY IF EXISTS "admins manage weekly feedback" ON public.weekly_feedback;
-CREATE POLICY "admins manage weekly feedback" ON public.weekly_feedback
-  FOR ALL TO authenticated
-  USING (public.is_admin_or_hr(auth.uid()))
-  WITH CHECK (public.is_admin_or_hr(auth.uid()));
-
 DROP POLICY IF EXISTS "admins manage employee month awards" ON public.employee_month_awards;
 CREATE POLICY "admins manage employee month awards" ON public.employee_month_awards
-  FOR ALL TO authenticated
-  USING (public.is_admin_or_hr(auth.uid()))
-  WITH CHECK (public.is_admin_or_hr(auth.uid()));
-
-DROP POLICY IF EXISTS "admins manage employee achievements" ON public.employee_achievements;
-CREATE POLICY "admins manage employee achievements" ON public.employee_achievements
   FOR ALL TO authenticated
   USING (public.is_admin_or_hr(auth.uid()))
   WITH CHECK (public.is_admin_or_hr(auth.uid()));
