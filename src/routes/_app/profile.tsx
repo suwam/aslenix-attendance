@@ -288,13 +288,13 @@ function ProfilePage() {
               {isAdmin || isHR ? (
                 <>
                   <QuickProfileLink to="/admin" icon={LayoutDashboard} label="Command Dashboard" />
-                  {(isAdmin || hasPermission("employees.view")) && (
+                  {(isAdmin || isHR || hasPermission("employees.view")) && (
                     <QuickProfileLink to="/admin/employees" icon={Users} label="Employees" />
                   )}
-                  {(isAdmin || hasPermission("attendance.view")) && (
+                  {(isAdmin || isHR || hasPermission("attendance.view")) && (
                     <QuickProfileLink to="/admin/attendance" icon={Clock} label="Attendance" />
                   )}
-                  {(isAdmin || hasPermission("leaves.view")) && (
+                  {(isAdmin || isHR || hasPermission("leaves.view")) && (
                     <QuickProfileLink to="/admin/leaves" icon={ClipboardList} label="Leave Requests" />
                   )}
                 </>

@@ -258,7 +258,7 @@ export default function AdminDashboard() {
     loadDashboardData();
   }, [loadDashboardData]);
 
-  const hasUrgentActions = stats.pending > 0 || stats.leaves > 0;
+  const hasUrgentActions = (isAdmin && stats.pending > 0) || stats.leaves > 0;
 
   return (
     <>
@@ -271,7 +271,7 @@ export default function AdminDashboard() {
             <LiveTimeCount />
 
             {/* Quick Action: QR / Card Reader Attendance */}
-            {isAdmin && (
+            {(isAdmin || isHR) && (
               <Link
                 to="/admin/card-reader-attendance"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-white/80 dark:bg-card/80 hover:bg-white dark:hover:bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs hover:border-primary/40 transition-all"
@@ -282,7 +282,7 @@ export default function AdminDashboard() {
             )}
 
             {/* Quick Action: Add Employee */}
-            {(isAdmin || hasPermission("employees.create")) && (
+            {(isAdmin || isHR || hasPermission("employees.create")) && (
               <Link
                 to="/admin/employees"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-white/80 dark:bg-card/80 hover:bg-white dark:hover:bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs hover:border-primary/40 transition-all"
@@ -327,13 +327,13 @@ export default function AdminDashboard() {
             <div>
               <div className="text-sm font-bold">Action Required</div>
               <p className="text-xs text-amber-800 dark:text-amber-200/90 mt-0.5">
-                {stats.pending > 0 && (
+                {isAdmin && stats.pending > 0 && (
                   <span>
                     <strong>{stats.pending}</strong> pending registration approval
                     {stats.pending > 1 ? "s" : ""}
                   </span>
                 )}
-                {stats.pending > 0 && stats.leaves > 0 && " and "}
+                {isAdmin && stats.pending > 0 && stats.leaves > 0 && " and "}
                 {stats.leaves > 0 && (
                   <span>
                     <strong>{stats.leaves}</strong> pending leave request
@@ -345,7 +345,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {stats.pending > 0 && (
+            {isAdmin && stats.pending > 0 && (
               <Link
                 to="/admin/approvals"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors"
@@ -374,15 +374,15 @@ export default function AdminDashboard() {
           value={stats.total}
           icon={Users}
           accent="blue"
-          to={isAdmin || hasPermission("employees.view") ? "/admin/employees" : undefined}
-          hint={isAdmin || hasPermission("employees.view") ? "Click to manage staff" : undefined}
+          to={isAdmin || isHR || hasPermission("employees.view") ? "/admin/employees" : undefined}
+          hint={isAdmin || isHR || hasPermission("employees.view") ? "Click to manage staff" : undefined}
         />
         <StatCard
           label="Active"
           value={stats.active}
           icon={UserCheck}
           accent="green"
-          to={isAdmin || hasPermission("employees.view") ? "/admin/employees" : undefined}
+          to={isAdmin || isHR || hasPermission("employees.view") ? "/admin/employees" : undefined}
           hint={`${stats.total - stats.active} inactive`}
         />
         <StatCard
@@ -390,7 +390,7 @@ export default function AdminDashboard() {
           value={stats.present}
           icon={Activity}
           accent="green"
-          to={isAdmin || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
+          to={isAdmin || isHR || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
           hint={`${stats.pct}% attendance rate`}
         />
         <StatCard
@@ -398,7 +398,7 @@ export default function AdminDashboard() {
           value={stats.absent}
           icon={AlertTriangle}
           accent="red"
-          to={isAdmin || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
+          to={isAdmin || isHR || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
           hint={`${stats.active ? Math.round((stats.absent / stats.active) * 100) : 0}% absent`}
         />
         <StatCard
@@ -406,7 +406,7 @@ export default function AdminDashboard() {
           value={stats.late}
           icon={Clock}
           accent="amber"
-          to={isAdmin || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
+          to={isAdmin || isHR || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
           hint="Checked in after grace"
         />
         <StatCard
@@ -414,7 +414,7 @@ export default function AdminDashboard() {
           value={stats.leaves}
           icon={Calendar}
           accent="blue"
-          to={isAdmin || hasPermission("leaves.view") ? "/admin/leaves" : undefined}
+          to={isAdmin || isHR || hasPermission("leaves.view") ? "/admin/leaves" : undefined}
           hint={stats.leaves > 0 ? "Requires review" : "All cleared"}
         />
         <StatCard
@@ -430,7 +430,7 @@ export default function AdminDashboard() {
           value={`${stats.pct}%`}
           icon={TrendingUp}
           accent="green"
-          to={isAdmin || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
+          to={isAdmin || isHR || hasPermission("attendance.view") ? "/admin/attendance" : undefined}
           hint="Live today status"
         />
       </div>
