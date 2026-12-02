@@ -139,7 +139,7 @@ type EditForm = {
 
 function AttendancePage() {
   const { user, isAdmin, isHR, hasPermission } = useAuth();
-  const canEditAttendance = isAdmin || hasPermission("attendance.edit");
+  const canEditAttendance = isAdmin || isHR || hasPermission("attendance.edit");
   const [bsDate, setBsDate] = useState(formatBsInput());
   const date = bsInputToAdDateString(bsDate) ?? format(new Date(), "yyyy-MM-dd");
   const [rows, setRows] = useState<EmployeeRow[]>([]);

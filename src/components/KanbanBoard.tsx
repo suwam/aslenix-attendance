@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/select";
 
 export function KanbanBoard({ scope = "mine" }: { scope?: "mine" | "all" }) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isHR } = useAuth();
+  const isManager = isAdmin || isHR;
   const [tasks, setTasks] = useState<TaskCardData[]>([]);
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -124,11 +125,11 @@ export function KanbanBoard({ scope = "mine" }: { scope?: "mine" | "all" }) {
   const moveTo = async (id: string, status: TaskStatus) => {
     const t = tasks.find((x) => x.id === id);
     if (!t || t.status === status) return;
-    if (!isAdmin && t.assigned_to !== user?.id) {
+    if (!isManager && t.assigned_to !== user?.id) {
       toast.error("You can only manage your own work items.");
       return;
     }
-    if (!isAdmin && (status === "review" || status === "completed")) {
+    if (!isManager && (status === "review" || status === "completed")) {
       toast.error(
         status === "review"
           ? "Update progress to 100% and add a work note to submit this task for review."
@@ -346,7 +347,7 @@ export function KanbanBoard({ scope = "mine" }: { scope?: "mine" | "all" }) {
                           setEditId(t.id);
                           setOpen(true);
                         }}
-                        draggable={isAdmin || t.assigned_to === user?.id}
+                        draggable={isManager || t.assigned_to === user?.id}
                         onDragStart={() => setDragId(t.id)}
                         autoMoved={autoMovedId === t.id}
                       />

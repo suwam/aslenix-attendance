@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import { PageHeader } from "@/components/PageHeader";
 import { GlassCard } from "@/components/GlassCard";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ import {
 export const Route = createFileRoute("/_app/admin/settings")({ component: SettingsPage });
 
 function SettingsPage() {
+  const { isAdmin } = useAuth();
   const [s, setS] = useState<any>(null);
   const [initial, setInitial] = useState<any>(null);
   const [saving, setSaving] = useState(false);
@@ -197,26 +199,28 @@ function SettingsPage() {
           <Building2 size={15} />
           Company & Attendance
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("security");
-            const url = new URL(window.location.href);
-            url.searchParams.set("tab", "security");
-            window.history.replaceState({}, "", url.toString());
-          }}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition ${
-            activeTab === "security"
-              ? "bg-gradient-to-r from-[#c4daff] via-[#d5d3ff] to-[#e5ccff] text-[#0f172a] font-bold shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-          }`}
-        >
-          <KeyRound size={15} />
-          Passwords & Access Management
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("security");
+              const url = new URL(window.location.href);
+              url.searchParams.set("tab", "security");
+              window.history.replaceState({}, "", url.toString());
+            }}
+            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition ${
+              activeTab === "security"
+                ? "bg-gradient-to-r from-[#c4daff] via-[#d5d3ff] to-[#e5ccff] text-[#0f172a] font-bold shadow-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+            }`}
+          >
+            <KeyRound size={15} />
+            Passwords & Access Management
+          </button>
+        )}
       </div>
 
-      {activeTab === "security" ? (
+      {isAdmin && activeTab === "security" ? (
         <AdminPasswordManagement initialEmployeeId={initialEmpId} />
       ) : (
         <>

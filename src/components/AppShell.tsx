@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       (supabase as any)
         .from("chat_messages")
         .select("id", { count: "exact", head: true })
-        .eq("sender_is_admin", !isAdmin)
+        .eq("sender_is_admin", !(isAdmin || isHR))
         .is("read_at", null)
         .then(({ count, error }: { count: number | null; error: unknown }) => {
           if (!error) setMessageUnread(count ?? 0);
@@ -283,7 +283,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       supabase.removeChannel(ch);
       supabase.removeChannel(chatCh);
     };
-  }, [isAdmin, profile, router]);
+  }, [isAdmin, isHR, profile, router]);
 
   const markNotificationRead = async (id: string) => {
     setRecentNotifications((current) =>

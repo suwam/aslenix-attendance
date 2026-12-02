@@ -34,7 +34,8 @@ const DEFAULT_EVENTS: CalendarEvent[] = [
 ];
 
 function CalendarPage() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isHR } = useAuth();
+  const canManageCalendar = isAdmin || isHR;
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [form, setForm] = useState({ bsDate: "2083-02-14", title: "" });
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -194,14 +195,14 @@ function CalendarPage() {
         <CalendarMetric
           icon={ShieldCheck}
           label="Access"
-          value={isAdmin ? "Admin" : "Employee"}
-          detail={isAdmin ? "Holiday controls enabled" : "View-only calendar"}
+          value={canManageCalendar ? (isAdmin ? "Admin" : "HR Manager") : "Employee"}
+          detail={canManageCalendar ? "Holiday controls enabled" : "View-only calendar"}
           tone="green"
         />
       </div>
 
       <div className="grid w-full max-w-7xl grid-cols-1 gap-4 overflow-hidden sm:gap-5 xl:grid-cols-[minmax(560px,1fr)_minmax(360px,440px)]">
-        <NepaliCalendar isAdmin={isAdmin} onHolidaysChange={() => {}} />
+        <NepaliCalendar isAdmin={canManageCalendar} onHolidaysChange={() => {}} />
 
         <GlassCard className="min-w-0 overflow-hidden self-start p-4 sm:p-5" glow="red">
           <div className="relative z-10">
@@ -280,7 +281,7 @@ function CalendarPage() {
                           )}
                         </div>
                       </div>
-                      {isAdmin && (
+                      {canManageCalendar && (
                         <div className="flex shrink-0 gap-1">
                           <Button
                             type="button"
@@ -316,7 +317,7 @@ function CalendarPage() {
               </div>
             )}
 
-            {isAdmin && (
+            {canManageCalendar && (
               <div className="mt-4 space-y-3 rounded-xl border border-accent/15 bg-accent/5 p-3">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Plus size={13} className="text-accent" />

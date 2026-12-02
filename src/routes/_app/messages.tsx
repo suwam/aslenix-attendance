@@ -130,11 +130,11 @@ const QUICK_TEMPLATES = [
 ];
 
 function MessagesPage() {
-  const { user, profile, isAdmin } = useAuth();
+  const { user, profile, isAdmin, isHR } = useAuth();
   const db = supabase as any;
 
   const isChatAdmin = useMemo(() => {
-    if (isAdmin) return true;
+    if (isAdmin || isHR) return true;
     if (!profile) return false;
     const pos = (profile.position || "").toLowerCase();
     const dept = (profile.department || "").toLowerCase();

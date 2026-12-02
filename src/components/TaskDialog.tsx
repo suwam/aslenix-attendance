@@ -36,7 +36,8 @@ export function TaskDialog({
   workId?: string | null;
   onSaved?: () => void | Promise<void>;
 }) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isHR } = useAuth();
+  const isManager = isAdmin || isHR;
   const [loading, setLoading] = useState(false);
   
   const [title, setTitle] = useState("");
@@ -127,7 +128,7 @@ export function TaskDialog({
     setInitialBlocker(dataAny.blocker_reason || "");
     
     const assignee = Array.isArray(data.module_assignments) ? data.module_assignments[0] : data.module_assignments;
-    setCanEdit(isAdmin || (user && assignee && assignee.user_id === user.id));
+    setCanEdit(isManager || (user && assignee && assignee.user_id === user.id));
 
     if (assignee) {
       setRoleName(assignee.role);
@@ -158,7 +159,7 @@ export function TaskDialog({
     if (
       val === "completed" &&
       status !== "completed" &&
-      (!isAdmin || progress !== 100 || status !== "review" || reviewStatus !== "pending")
+      (!isManager || progress !== 100 || status !== "review" || reviewStatus !== "pending")
     ) {
       toast.error("Only an administrator can approve a task at 100% that is pending review.");
       return;
@@ -208,11 +209,11 @@ export function TaskDialog({
     const revStat =
       overrideReviewStatus !== undefined
         ? overrideReviewStatus
-        : !isAdmin && newStatus === "review" && progress === 100
+        : !isManager && newStatus === "review" && progress === 100
           ? "pending"
-          : !isAdmin && progress < 100 && reviewStatus === "pending"
+          : !isManager && progress < 100 && reviewStatus === "pending"
             ? null
-            : isAdmin && newStatus === "completed"
+            : isManager && newStatus === "completed"
               ? "verified"
               : reviewStatus;
 
@@ -417,7 +418,7 @@ export function TaskDialog({
                 <SelectContent>
                   {TASK_STATUSES.filter(
                     (s) =>
-                      (s !== "completed" || isAdmin || status === "completed") &&
+                      (s !== "completed" || isManager || status === "completed") &&
                       (s !== "review" || progress === 100),
                   ).map((s) => (
                     <SelectItem key={s} value={s} className="font-medium text-sm py-2">
@@ -584,7 +585,7 @@ export function TaskDialog({
               Close
             </Button>
             
-            {isAdmin && reviewStatus === "pending" && status === "review" && progress === 100 && (
+            {isManager && reviewStatus === "pending" && status === "review" && progress === 100 && (
               <div className="flex items-center gap-2 border-l border-border/60 pl-4 ml-2">
                 <Button 
                   onClick={() => {
@@ -611,7 +612,7 @@ export function TaskDialog({
               </div>
             )}
 
-            {canEdit && !isAdmin && reviewStatus !== "verified" && status !== "completed" && (
+            {canEdit && !isManager && reviewStatus !== "verified" && status !== "completed" && (
               <>
                 <Button 
                   onClick={() => {
@@ -636,7 +637,7 @@ export function TaskDialog({
               </>
             )}
             
-            {canEdit && isAdmin && reviewStatus !== "pending" && (
+            {canEdit && isManager && reviewStatus !== "pending" && (
               <Button 
                 onClick={() => saveToDb()} 
                 disabled={loading || !hasChanges || needsProgressUpdateNote}
